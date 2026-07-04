@@ -1,22 +1,25 @@
 let express = require('express')
 let app = express()
 const dbconnect = require('./src/config/db.config')
+let cors = require('cors')
 
-app.get('/hello', (req, res) => {
-    res.send({
-        message: "Hello from the server200",
-        status: 200
-    })
+app.use(cors({
+    origin: "*",
+}))
+
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+
+
+app.get('/health', (req, res) => {
+    return res.json({ message: "OK", status: 200, timestamp: new Date() })
 })
 
-app.get('/', (req, res) => {
-    res.send({
-        message: "Welcome to the server",
-        status: 200
-    })
-})
 
-
+app.use('/api/user', require('./src/routes/user.routes'))
+app.use('/api/post', require('./src/routes/post.routes'))
+app.use('/api/comment', require('./src/routes/comment.routes'))
+app.use('/api/like', require('./src/routes/like.routes'))
 
 
 
