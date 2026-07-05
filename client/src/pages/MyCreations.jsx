@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react'
 import axios from "axios";
 import { ThreeDot } from 'react-loading-indicators';
 import { EllipsisVertical, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-function MyCreations() {
+function MyCreations({user}) {
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(false);
 
@@ -13,7 +14,23 @@ function MyCreations() {
 
 
 
+    let handleDeletePost = async (id) => {
+        try {
+            let res = await axios.delete(`https://abc-uknd.onrender.com/api/post/${id}`, {
+                headers: {
+                    Authorization: localStorage.getItem('token')
+                }
+            })
 
+
+
+
+            fetchBlogs()
+
+        } catch (error) {
+            toast.error(error.response.data.message)
+        }
+    }
 
 
 
@@ -21,8 +38,15 @@ function MyCreations() {
     let fetchBlogs = async () => {
         setLoading(true);
         try {
-            const response = await axios.get("https://jsonplaceholder.typicode.com/posts");
-            setPosts(response.data)
+            const response = await axios.get("https://abc-uknd.onrender.com/api/post", {
+                headers: {
+                    Authorization: localStorage.getItem('token')
+                }
+            });
+            console.log(response.data.posts);
+            let my_posts = response.data.posts.filter((item)=> item.user === user._id)
+
+            setPosts(my_posts)
         } catch (error) {
             console.log(error);
         } finally {
@@ -44,7 +68,7 @@ function MyCreations() {
 
 
             <div className="grid grid-cols-3 gap-6">
-                {posts.map((item, idx) => (
+                {posts?.map((item, idx) => (
                     <div
                         key={idx}
                         onMouseEnter={() => {
@@ -74,6 +98,7 @@ function MyCreations() {
                         {isMenuShow && id === idx && (
                             <div className="absolute right-4 top-14 w-40 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden z-50">
                                 <button
+                                    onClick={() => handleDeletePost(item._id)}
                                     className="w-full text-left px-4 py-3 hover:bg-red-50 hover:text-red-600 transition"
                                 >
                                     🗑 Delete
@@ -87,13 +112,15 @@ function MyCreations() {
                             </div>
                         )}
 
+
+
                         {/* Content */}
                         <h2 className="text-xl font-bold text-gray-800 mb-3 line-clamp-1">
                             {item.title}
                         </h2>
 
                         <p className="text-gray-600 leading-7 line-clamp-3">
-                            {item.body}
+                            {item.description}
                         </p>
 
                         {/* Footer */}
@@ -102,12 +129,24 @@ function MyCreations() {
                                 Post #{idx + 1}
                             </span>
 
-                            <button className="text-[#009689] font-semibold hover:underline">
+                            <Link to={`/details/${item._id}`} className="text-[#009689] font-semibold hover:underline">
                                 Read More →
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 ))}
+            </div>
+
+            <div>
+
+                {
+                    posts.length === 0 && (
+                        <div className="text-center mt-10">
+                            <h2 className="text-2xl font-bold text-gray-800">No posts found</h2>
+                            <p className="text-gray-600">Create your first post to get started</p>
+                        </div>
+                    )
+                }
             </div>
 
 

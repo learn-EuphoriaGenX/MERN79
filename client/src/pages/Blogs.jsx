@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import axios from "axios";
 import { ThreeDot } from 'react-loading-indicators';
+import { Link } from 'react-router-dom';
 
 function Blogs() {
 
@@ -12,8 +13,8 @@ function Blogs() {
     let fetchBlogs = async () => {
         setLoading(true);
         try {
-            const response = await axios.get("https://jsonplaceholder.typicode.com/posts");
-            setPosts(response.data)
+            const response = await axios.get("https://abc-uknd.onrender.com/api/post");
+            setPosts(response.data.posts)
         } catch (error) {
             console.log(error);
         } finally {
@@ -31,19 +32,61 @@ function Blogs() {
     }
 
     return (
-        <div className='grid grid-cols-3 gap-2 place-items-center p-5'>
-            
+        <div className='p-5' >
+            <h1 className='text-2xl font-semibold text-heading mb-5'>Global Uploads</h1>
 
-            {
-                posts.map((item, idx) =>
 
-                    <a key={idx} className="bg-neutral-primary-soft block max-w-sm p-6 border border-default rounded-base shadow-xs hover:bg-neutral-secondary-medium">
-                        <h5 className="mb-3 text-2xl font-semibold tracking-tight text-heading leading-8 line-clamp-1">{item.title}</h5>
-                        <p className="text-body line-clamp-3">{item.body}</p>
-                    </a>
+            <div className="grid grid-cols-3 gap-6">
+                {posts?.map((item, idx) => (
+                    <div
+                        key={idx}
+                        onMouseEnter={() => {
+                            setIsMenuIconShow(true);
+                            setId(idx);
+                        }}
+                        onMouseLeave={() => {
+                            setIsMenuIconShow(false);
+                            setIsMenuShow(false);
+                        }}
+                        className="relative bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 p-6 cursor-pointer hover:-translate-y-1"
+                    >
 
-                )
-            }
+
+
+                        {/* Content */}
+                        <h2 className="text-xl font-bold text-gray-800 mb-3 line-clamp-1">
+                            {item.title}
+                        </h2>
+
+                        <p className="text-gray-600 leading-7 line-clamp-3">
+                            {item.description}
+                        </p>
+
+                        {/* Footer */}
+                        <div className="mt-5 flex justify-between items-center">
+                            <span className="text-sm text-gray-400">
+                                Post #{idx + 1}
+                            </span>
+
+                            <Link to={`/details/${item._id}`} className="text-[#009689] font-semibold hover:underline">
+                                Read More →
+                            </Link>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            <div>
+
+                {
+                    posts.length === 0 && (
+                        <div className="text-center mt-10">
+                            <h2 className="text-2xl font-bold text-gray-800">No posts found</h2>
+                            <p className="text-gray-600">Create your first post to get started</p>
+                        </div>
+                    )
+                }
+            </div>
 
 
         </div>

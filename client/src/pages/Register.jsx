@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeClosed } from "lucide-react";
 import toast from "react-hot-toast";
+import axios from 'axios'
 
 const Register = () => {
     const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false)
 
     const [data, setData] = useState({
         fullName: "",
@@ -12,6 +14,9 @@ const Register = () => {
         phone: "",
         password: ""
     });
+
+
+    let navigate = useNavigate()
 
     const generateRandomPassword = () => {
         const chars =
@@ -42,7 +47,7 @@ const Register = () => {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (
@@ -67,9 +72,34 @@ const Register = () => {
             return;
         }
 
-        console.log(data);
 
-        toast.success("Account Created Successfully!");
+        try {
+            setLoading(true)
+            const res = await axios.post('https://abc-uknd.onrender.com/api/user/register', {
+                name: data.fullName,
+                email: data.email,
+                mobile: data.phone,
+                password: data.password
+            })
+            console.log(res.data);
+
+            if (res.status === 200) {
+                toast.success("Account Created Successfully!");
+                navigate('/login')
+            } else {
+                toast.error(res.data.message);
+            }
+
+        } catch (error) {
+            toast.error(error.response.data.message);
+        } finally {
+            setLoading(false)
+        }
+
+
+
+
+
     };
 
     const handleGeneratePassword = () => {
@@ -180,9 +210,12 @@ const Register = () => {
                         {/* Submit */}
                         <button
                             type="submit"
-                            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg"
+                            disabled={loading}
+                            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50"
                         >
-                            Create Account
+                            {
+                                loading ? 'Creating...' : 'Create Account'
+                            }
                         </button>
                     </form>
 

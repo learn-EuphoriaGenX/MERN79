@@ -1,18 +1,24 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeClosed } from 'lucide-react'
 import toast from "react-hot-toast";
+import axios from "axios";
 
-const Login = () => {
+const Login = ({ setUser }) => {
     const [passwordVisible, setPasswordVisible] = useState(true)
+    const [loading, setLoading] = useState(false)
     const [data, setData] = useState({
         email: "",
         password: ""
     })
 
-    let handleSubmit = (e) => {
+    let navigate = useNavigate()
+
+    let handleSubmit = async (e) => {
         e.preventDefault()
-        if (data.email != '' || data.password != '') {
+        console.log(data);
+
+        if (data.email == '' || data.password == '') {
             toast.error("Please fill all the fields", {
                 position: "bottom-right"
             })
@@ -20,7 +26,31 @@ const Login = () => {
         }
 
 
-        console.log(data);
+        try {
+            setLoading(true)
+            const res = await axios.post('https://abc-uknd.onrender.com/api/user/login', {
+                email: data.email,
+                password: data.password
+            })
+
+            console.log(res);
+
+
+            if (res.data.status == 200) {
+                toast.success(res.data.message);
+                setUser(res.data.user)
+                localStorage.setItem('token', res.data.token)
+                navigate('/')
+            } else {
+                toast.error(res.data.message);
+            }
+
+        } catch (error) {
+            toast.error(error.response.data.message);
+        } finally {
+            setLoading(false)
+        }
+
 
     }
 
@@ -96,9 +126,12 @@ const Login = () => {
                         {/* Login Button */}
                         <button
                             type="submit"
+                            disabled={loading}
                             className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg"
                         >
-                            Sign In
+                            {
+                                loading ? 'Logging in...' : 'Sign In'
+                            }
                         </button>
                     </form>
 

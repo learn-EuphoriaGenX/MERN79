@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -5,21 +6,17 @@ const Create = () => {
     const [data, setData] = useState({
         title: "",
         description: "",
-        imgUrl: "",
-        category: "",
-        tags: "",
+        imgUrl: ""
     });
 
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (
             !data.title.trim() ||
             !data.description.trim() ||
-            !data.imgUrl.trim() ||
-            !data.category.trim() ||
-            !data.tags.trim()
+            !data.imgUrl.trim()
         ) {
             toast.error("Please fill all fields", {
                 position: "bottom-right",
@@ -27,21 +24,32 @@ const Create = () => {
             return;
         }
 
+        try {
+            let res = await axios.post('https://abc-uknd.onrender.com/api/post/', {
+                title: data.title,
+                description: data.description,
+                image: data.imgUrl
+            }, {
+                headers: {
+                    Authorization: localStorage.getItem('token')
+                }
+            })
+            if (res.data.success) {
+                toast.success(res.data.message)
+                setData({
+                    title: "",
+                    description: "",
+                    imgUrl: "",
+
+                });
+            } else {
+                toast.error(res.data.message)
+            }
+        } catch (error) {
+            toast.error("Something went wrong")
+        }
 
 
-        console.log(blog);
-
-        toast.success("Blog Created Successfully!", {
-            position: "bottom-right",
-        });
-
-        setData({
-            title: "",
-            description: "",
-            imgUrl: "",
-            category: "",
-            tags: "",
-        });
     };
 
     return (
@@ -107,48 +115,7 @@ const Create = () => {
                             />
                         </div>
 
-                        {/* Category */}
-                        <div>
-                            <label className="block mb-2 font-medium text-gray-700">
-                                Category
-                            </label>
 
-                            <select
-                                name="category"
-                                value={data.category}
-                                onChange={(e) => setData({ ...data, category: e.target.value })}
-                                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-teal-500"
-                            >
-                                <option value="">Select Category</option>
-                                <option value="Technology">Technology</option>
-                                <option value="Programming">Programming</option>
-                                <option value="AI">AI</option>
-                                <option value="Business">Business</option>
-                                <option value="Health">Health</option>
-                                <option value="Lifestyle">Lifestyle</option>
-                                <option value="Education">Education</option>
-                            </select>
-                        </div>
-
-                        {/* Tags */}
-                        <div>
-                            <label className="block mb-2 font-medium text-gray-700">
-                                Tags
-                            </label>
-
-                            <input
-                                type="text"
-                                name="tags"
-                                value={data.tags}
-                                onChange={(e) => setData({ ...data, tags: e.target.value })}
-                                placeholder="react, javascript, nodejs"
-                                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-teal-500"
-                            />
-
-                            <p className="text-sm text-gray-500 mt-1">
-                                Separate tags with commas.
-                            </p>
-                        </div>
 
                         {/* Image Preview */}
                         {data.imgUrl && (
